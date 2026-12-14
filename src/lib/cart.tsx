@@ -19,7 +19,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       const s = localStorage.getItem(KEY);
       if (s) setItems(JSON.parse(s) as CartItem[]);
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
     setLoaded(true);
   }, []);
   useEffect(() => {

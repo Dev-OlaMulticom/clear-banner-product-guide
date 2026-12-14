@@ -8,13 +8,14 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Header } from "@/components/site/Header";
 import { Footer, WhatsappFab } from "@/components/site/Footer";
 import { CartProvider } from "@/lib/cart";
+import { BUSINESS } from "@/lib/business";
+import { DEFAULT_DESCRIPTION, businessJsonLd } from "@/lib/seo";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -42,10 +43,6 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
-
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
@@ -86,13 +83,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Effer Comércio – Insumos industriais" },
-      { name: "description", content: "Distribuidora de insumos industriais em Içara/SC: fitas, abrasivos, adesivos e EPIs." },
-      { name: "author", content: "Lovable" },
+      { name: "description", content: DEFAULT_DESCRIPTION },
+      { name: "author", content: BUSINESS.legalName },
+      { name: "robots", content: "index, follow, max-image-preview:large" },
+      { name: "geo.region", content: "BR-SC" },
+      { name: "geo.placename", content: "Içara, Santa Catarina, Brasil" },
+      { name: "geo.position", content: `${BUSINESS.latitude};${BUSINESS.longitude}` },
+      { name: "ICBM", content: `${BUSINESS.latitude}, ${BUSINESS.longitude}` },
       { property: "og:title", content: "Effer Comércio – Insumos industriais" },
-      { property: "og:description", content: "Distribuidora de insumos industriais em Içara/SC: fitas, abrasivos, adesivos e EPIs." },
+      { property: "og:description", content: DEFAULT_DESCRIPTION },
       { property: "og:type", content: "website" },
+      { property: "og:locale", content: "pt_BR" },
+      { property: "og:site_name", content: BUSINESS.name },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
     ],
     links: [
       {
@@ -101,7 +104,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" },
+      {
+        rel: "stylesheet",
+        href: "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap",
+      },
+    ],
+    scripts: [
+      {
+        src: "https://www.googletagmanager.com/gtag/js?id=G-T7DMP78S6Q",
+        async: true,
+      },
+      {
+        children: [
+          "window.dataLayer = window.dataLayer || [];",
+          "function gtag(){dataLayer.push(arguments);}",
+          "gtag('js', new Date());",
+          "gtag('config', 'G-T7DMP78S6Q');",
+        ].join("\n"),
+      },
+      {
+        type: "application/ld+json",
+        children: JSON.stringify(businessJsonLd),
+      },
     ],
   }),
   shellComponent: RootShell,
@@ -132,7 +156,9 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <CartProvider>
         <Header />
-        <main><Outlet /></main>
+        <main>
+          <Outlet />
+        </main>
         <Footer />
         <WhatsappFab />
         <Toaster />

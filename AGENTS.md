@@ -28,3 +28,17 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Local development and catalog import
+
+- Install dependencies with `bun install`; run locally with `bun run dev`.
+- Verify with `bunx tsc --noEmit`, `bun run test`, `bun run lint`, and `bun run build`.
+- `src/lib/catalog.generated.ts` and `public/products/` are regenerated from `wordpress.sql` by `python3 scripts/import_wordpress_products.py`; do not edit the generated catalog by hand.
+- Business/SEO facts are centralized in `src/lib/business.ts` and metadata helpers in `src/lib/seo.ts`. Regenerate `public/sitemap.xml` with `bun run sitemap` after catalog or route changes.
+
+## Contact form email and anti-spam
+
+- SMTP credentials are server-only environment variables; copy `.env.example` to `.env` locally or configure the hosting secret store. Never commit real `.env` values or expose them with `VITE_`/`PUBLIC_` prefixes.
+- The contact form requires `SMTP_PASS` and, in production, `CONTACT_FORM_SECRET`; non-secret defaults live in `src/server/contact.server.ts`.
+- `TRUST_PROXY=true` should only be set when the Node server is behind a trusted reverse proxy that controls `x-forwarded-for`.
+
